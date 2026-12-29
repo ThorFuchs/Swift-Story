@@ -45,3 +45,5 @@ do {
 } catch StoryJSON.Failure.staleRevision {
     precondition(imported.story == moved.story)
 }
+
+try checkGardenSelection(using: codec)
