@@ -60,3 +60,26 @@ private func roundTrip(_ story: Story) throws -> Story {
     let tooWide = try group(Array(repeating: leaf, count: limit))
     #expect(throws: Story.ValidationError.decodingSizeExceeded) { try roundTrip(tooWide) }
 }
+
+@Test func localEditsRespectTheWholeTreeBudget() throws {
+    let leaf = try Story(title: "", message: "", content: "")
+    let editor = StoryEditor(try group([leaf, leaf]))
+    let root = try editor.key(at: [])
+    let claim = try editor.key(at: [1])
+    func inserting(_ branch: Story) throws -> StoryEditor {
+        try editor.replacingArguments(of: root, with: [.existing(claim), .insert(branch)])
+    }
+    var branch = leaf
+    for _ in 0..<63 { branch = try group([branch, leaf]) }
+    let deep = try inserting(branch)
+    #expect(try roundTrip(deep.story) == deep.story)
+    let oneDeeper = try group([branch, leaf])
+    #expect(throws: Story.ValidationError.decodingDepthExceeded) { try inserting(oneDeeper) }
+
+    let full = try inserting(group(Array(repeating: leaf, count: 4093)))
+    #expect(full.paths.count == 4096)
+    let tooWide = try group(Array(repeating: leaf, count: 4094))
+    #expect(throws: Story.ValidationError.decodingSizeExceeded) { try inserting(tooWide) }
+    #expect(editor.paths[claim] == [1])
+    #expect(editor.story.arguments == [leaf, leaf])
+}
