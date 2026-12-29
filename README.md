@@ -12,7 +12,7 @@ let routes = try Story(title: "Routes", message: "Compare distances", content: "
 let second = try routes.at([2])
 ```
 
-The path `[2]` identifies an occurrence in this fixed value. Copying an argument does not collapse the two occurrences. Editors must resolve positions again after a move.
+The path `[2]` identifies an occurrence in this fixed value. Use [`StoryEditor`](Documentation/AgentDeveloperKit.md#editing-occurrences) to keep track of individual occurrences across edits, even when their values are equal.
 
 ## Try it
 

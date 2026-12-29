@@ -34,10 +34,32 @@ Use `[nil]` to leave a shared explanation blank. A support structure describes t
 
 `at([])` returns the receiver. `at([2, 1])` selects the first argument of its second argument. Equal values may occur at different paths. An adjunct with an omitted target applies to its owner. An explicit target must point to a descendant of that owner.
 
-Paths are valid within a fixed story. Reordering children can change the meaning of a valid path. An editor should track identities separately and resolve targets again before constructing a new value.
+Paths are valid within a fixed story. Reordering children can change the meaning of a valid path.
+
+## Editing occurrences
+
+Start a `StoryEditor` from the example above. Save the key for any position you need to follow.
+
+```swift
+let editor = StoryEditor(restored)
+let root = try editor.key(at: [])
+let first = try editor.key(at: [1])
+let second = try editor.key(at: [2])
+let swapped = try editor.replacingArguments(of: root, with: [.existing(second), .existing(first)])
+let newPath = swapped.paths[second]  // [1]
+let note = swapped.story.adjuncts.first?.target  // [1]
+```
+
+Continue with the returned snapshot. Its `paths` maps every surviving key to its current absolute path. Keys are local to an editing history and never enter the encoded story. Starting another editor from the same story creates fresh keys.
+
+Supply the complete new order of one owner's direct arguments. Use `.insert(story)` for a new branch with fresh keys throughout. Omit a branch to remove its keys. A support claim follows its argument. Adjuncts keep their own owner and follow their target, including targets below the edited group.
+
+Unknown or repeated keys, cycles, moves across owners and removal of a claim or surviving note's target throw `StoryEditor.EditError`. Replacing a target with an equal copy still removes it. Invalid shapes throw `Story.ValidationError`. A failed edit leaves the original snapshot intact.
 
 ## Persistence and checks
 
 Each encoded node carries `version` 1. Decoding validates every child, just as direct construction validates the parent. Unsupported versions, invalid shapes, out-of-range claim positions and invalid targets throw. The encoded bytes are intended for round trips. Do not rely on JSON key ordering for value identity.
 
-Run `swift test` and `swift test -c release` with Swift 6.2 or later.
+Each decoded story allows up to 64 argument steps from the root (depth zero) and 4,096 occurrences including the root. Equal siblings count separately. Exceeding either bound throws `Story.ValidationError.decodingDepthExceeded` or `.decodingSizeExceeded`. Direct construction and encoding have no such limits. Check input byte size separately before decoding untrusted data, since a single field may contain a large string.
+
+Run `swift test`, `swift test -c release` and `swift run --package-path Examples/Consumer` from the repository root with Swift 6.2 or later. The standalone client uses only the local package's public product.

@@ -111,3 +111,29 @@ private func checkIndex(_ editor: StoryEditor) throws {
     #expect(editor.story == source)
     #expect(editor.paths == paths)
 }
+
+@Test func ancestorNoteProtectsNestedSupportArgument() throws {
+    let item = try Story(title: "Reading", message: "Steady", content: "4 cm")
+    let group = try Story(title: "Samples", message: "", content: "", structure: .support(claim: 1),
+                          arguments: [item, item, item], relations: [nil])
+    let source = try Story(
+        title: "Overview", message: "", content: "", structure: .contrast,
+        arguments: [item, group], relations: [nil],
+        adjuncts: [.init(role: "note", text: "Second sample", target: [2, 2])]
+    )
+    let editor = StoryEditor(source)
+    let owner = try editor.key(at: [2])
+    let claim = try editor.key(at: [2, 1])
+    let second = try editor.key(at: [2, 2])
+    let third = try editor.key(at: [2, 3])
+    // The old path would still resolve after deletion, but to the wrong sample.
+    #expect(throws: StoryEditor.EditError.danglingTarget) {
+        try editor.replacingArguments(of: owner, with: [.existing(claim), .existing(third)])
+    }
+    #expect(editor.story == source)
+    let edited = try editor.replacingArguments(of: owner, with: [.existing(second), .existing(claim)])
+    #expect(try edited.story.at([2]).structure == .support(claim: 2))
+    #expect(edited.story.adjuncts.first?.target == [2, 1])
+    #expect(edited.paths[second] == [2, 1])
+    #expect(edited.paths[third] == nil)
+}
