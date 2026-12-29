@@ -26,3 +26,12 @@ do {
 } catch StoryEditor.EditError.repeatedKey {
     precondition(editor.story == restored && editor.paths[second] == [2])
 }
+
+// A Codable round trip preserves the tree, but starts a fresh editor history.
+let snapshot = try JSONEncoder().encode(swapped.story)
+let reopened = StoryEditor(try JSONDecoder().decode(Story.self, from: snapshot))
+precondition(reopened.story == swapped.story && reopened.paths[second] == nil)
+do {
+    _ = try reopened.replacingArguments(of: root, with: [])
+    fatalError("Accepted a key from the previous editor")
+} catch StoryEditor.EditError.unknownKey {}
