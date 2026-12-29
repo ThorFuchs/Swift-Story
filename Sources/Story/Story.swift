@@ -27,6 +27,8 @@ public struct Story: Codable, Equatable, Sendable {
         case emptyTarget
         case invalidPath([Int])
         case unsupportedVersion(Int)
+        case decodingDepthExceeded
+        case decodingSizeExceeded
     }
 
     public let title: String
@@ -86,23 +88,45 @@ public struct Story: Codable, Equatable, Sendable {
     }
 
     public static let formatVersion = 1
+    /// Maximum number of argument steps from a decoded root.
+    public static let maximumDecodingDepth = 64
+    /// Maximum number of decoded occurrences, including the root.
+    public static let maximumDecodingOccurrences = 4096
 
     private enum CodingKeys: String, CodingKey {
         case version, title, message, content, structure, arguments, relations, adjuncts
     }
 
     public init(from decoder: any Decoder) throws {
+        var remaining = Self.maximumDecodingOccurrences
+        try self.init(from: decoder, depth: 0, remaining: &remaining)
+    }
+
+    private init(from decoder: any Decoder, depth: Int, remaining: inout Int) throws {
+        guard depth <= Self.maximumDecodingDepth else { throw ValidationError.decodingDepthExceeded }
+        guard remaining > 0 else { throw ValidationError.decodingSizeExceeded }
+        remaining -= 1
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let version = try c.decode(Int.self, forKey: .version)
         guard version == Self.formatVersion else {
             throw ValidationError.unsupportedVersion(version)
+        }
+        // Share one budget across siblings, even when the decoder omits the array count.
+        var children = try c.nestedUnkeyedContainer(forKey: .arguments)
+        if let count = children.count, count > remaining {
+            throw ValidationError.decodingSizeExceeded
+        }
+        var arguments: [Story] = []
+        while !children.isAtEnd {
+            arguments.append(try Story(from: children.superDecoder(), depth: depth + 1,
+                                       remaining: &remaining))
         }
         try self.init(
             title: c.decode(String.self, forKey: .title),
             message: c.decode(String.self, forKey: .message),
             content: c.decode(String.self, forKey: .content),
             structure: c.decode(Structure.self, forKey: .structure),
-            arguments: c.decode([Story].self, forKey: .arguments),
+            arguments: arguments,
             relations: c.decode([String?].self, forKey: .relations),
             adjuncts: c.decode([Adjunct].self, forKey: .adjuncts)
         )
