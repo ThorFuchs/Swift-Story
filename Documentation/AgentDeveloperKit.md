@@ -60,6 +60,12 @@ Unknown or repeated keys, cycles, moves across owners and removal of a claim or 
 
 Each encoded node carries `version` 1. Decoding validates every child, just as direct construction validates the parent. Unsupported versions, invalid shapes, out-of-range claim positions and invalid targets throw. The encoded bytes are intended for round trips. Do not rely on JSON key ordering for value identity.
 
-Each decoded story allows up to 64 argument steps from the root (depth zero) and 4,096 occurrences including the root. Equal siblings count separately. Exceeding either bound throws `Story.ValidationError.decodingDepthExceeded` or `.decodingSizeExceeded`. Direct construction and encoding have no such limits. Check input byte size separately before decoding untrusted data, since a single field may contain a large string.
+Each decoded story allows up to 64 argument steps from the root (depth zero) and 4,096 occurrences including the root. Equal siblings count separately. Exceeding either bound throws `Story.ValidationError.decodingDepthExceeded` or `.decodingSizeExceeded`. Direct construction and plain Codable encoding remain unrestricted. Call `try story.validateDecodingLimits()` before indexing or saving a large locally constructed tree. Editor changes and [StoryJSON](../Adapters/StoryJSON/) exports check the complete candidate automatically. Check input byte size separately before decoding untrusted data, since a single field may contain a large string.
+
+## Optional JSON exchange
+
+The [StoryJSON guide](../Adapters/StoryJSON/) covers installation, the recursive v1 schema and RFC 6902 patches. Keep the Swift value as the source for authoring. Apply an external patch only to the base revision it was prepared for. The result is a fresh editor snapshot. Keep complete local snapshots for undo and redo when equal occurrences must retain their identities. The [JSON client](../Examples/JSONConsumer/Sources/JSONConsumer/main.swift) demonstrates both operations.
+
+## Check the core package
 
 Run `swift test`, `swift test -c release` and `swift run --package-path Examples/Consumer` from the repository root with Swift 6.2 or later. The standalone client uses only the local package's public product.

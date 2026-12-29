@@ -14,6 +14,8 @@ let second = try routes.at([2])
 
 The path `[2]` identifies an occurrence in this fixed value. Use [`StoryEditor`](Documentation/AgentDeveloperKit.md#editing-occurrences) to keep track of individual occurrences across edits, even when their values are equal.
 
+For strict JSON import, schema validation and revision-checked JSON Patch exchange, add the [optional StoryJSON package](Adapters/StoryJSON/). The root package has no external dependencies.
+
 ## Try it
 
 With Swift 6.2 or later, run `swift test` and `swift test -c release`. The package exports `Story` and uses the Swift standard library. The initial format supports leaves, binary contrast and support with a selected claim. Text is plain Unicode. Presentation, persistence identities and evidence decisions belong to consumers.
