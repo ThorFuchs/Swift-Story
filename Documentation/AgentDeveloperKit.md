@@ -56,6 +56,16 @@ Supply the complete new order of one owner's direct arguments. Use `.insert(stor
 
 Unknown or repeated keys, cycles, moves across owners and removal of a claim or surviving note's target throw `StoryEditor.EditError`. Replacing a target with an equal copy still removes it. Invalid shapes throw `Story.ValidationError`. A failed edit leaves the original snapshot intact.
 
+## Reopening a selection
+
+Keep the selected `StoryEditor.Key` while editing. If `editor.paths[key]` disappears, clear the selection. In the [garden example](../Examples/JSONConsumer/Sources/JSONConsumer/GardenSelection.swift), both walks have an identical bench. After the walks trade places, the East bench moves from `[1, 2]` to `[2, 2]`. The old path still returns an equal bench on the West walk.
+
+1. Save the current path from the key map alongside the host's document ID and immutable snapshot revision. Keep these three items outside Story v1. A revision must identify exactly one snapshot within that document, even across restarts and undo.
+2. On reopen, compare the saved document ID and revision with the independently loaded snapshot's identity. Only on an exact match, resolve the saved path with `try editor.key(at:)` to obtain a fresh key. On mismatch or an invalid path, leave the selection empty or ask for an explicit new selection. Never search by equal text or fall back to the old path.
+3. After successful external import, advance the host revision and clear the old selection. If a patch fails, retain the document, revision, editor keys and selection together.
+
+See the [v1 compatibility checks](StoryV1Compatibility.md) for the tested platforms and commands.
+
 ## Persistence and checks
 
 Each encoded node carries `version` 1. Decoding validates every child, just as direct construction validates the parent. Unsupported versions, invalid shapes, out-of-range claim positions and invalid targets throw. The encoded bytes are intended for round trips. Do not rely on JSON key ordering for value identity.
