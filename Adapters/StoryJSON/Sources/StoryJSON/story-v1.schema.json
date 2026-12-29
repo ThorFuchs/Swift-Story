@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story v1 (closed profile)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "message", "content", "structure", "arguments", "relations", "adjuncts"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string" },
+    "message": { "type": "string" },
+    "content": { "type": "string" },
+    "structure": { "type": "object" },
+    "arguments": { "type": "array", "items": { "$ref": "#" } },
+    "relations": { "type": "array", "items": { "type": ["string", "null"] } },
+    "adjuncts": { "type": "array", "items": { "$ref": "#/$defs/adjunct" } }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "structure": { "const": { "leaf": {} } },
+        "arguments": { "maxItems": 0 },
+        "relations": { "maxItems": 0 }
+      }
+    },
+    {
+      "properties": {
+        "structure": { "const": { "contrast": {} } },
+        "arguments": { "minItems": 2, "maxItems": 2 },
+        "relations": { "minItems": 1, "maxItems": 1 }
+      }
+    },
+    {
+      "properties": {
+        "structure": {
+          "required": ["support"],
+          "additionalProperties": false,
+          "properties": {
+            "support": {
+              "type": "object",
+              "required": ["claim"],
+              "additionalProperties": false,
+              "properties": { "claim": { "$ref": "#/$defs/position" } }
+            }
+          }
+        },
+        "arguments": { "minItems": 2 },
+        "relations": { "minItems": 1, "maxItems": 1 }
+      }
+    }
+  ],
+  "$defs": {
+    "position": { "type": "integer", "minimum": 1 },
+    "adjunct": {
+      "type": "object",
+      "required": ["role", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "text": { "type": "string" },
+        "target": { "type": ["array", "null"], "minItems": 1, "items": { "$ref": "#/$defs/position" } }
+      }
+    }
+  }
+}
