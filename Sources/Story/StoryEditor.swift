@@ -57,6 +57,9 @@ public struct StoryEditor: Sendable {
     /// Existing arguments must be distinct direct children. Inserts get fresh keys throughout.
     public func replacingArguments(of owner: Key, with order: [Argument]) throws -> StoryEditor {
         guard let base = paths[owner] else { throw EditError.unknownKey }
+        guard order.count < Story.maximumDecodingOccurrences else {
+            throw Story.ValidationError.decodingSizeExceeded
+        }
         let parent = try story.at(base)
         var positions: [Int: Int] = [:]
         var children: [Story] = []
@@ -74,7 +77,6 @@ public struct StoryEditor: Sendable {
                 positions[old] = position
                 children.append(parent.arguments[old - 1])
             case .insert(let child):
-                Self.index(child, at: base + [position], into: &newKeys)
                 children.append(child)
             }
         }
@@ -112,6 +114,13 @@ public struct StoryEditor: Sendable {
                 structure: structure, arguments: children, relations: node.relations, adjuncts: notes
             )
             guard let position = prefix.popLast() else {
+                // Validate the entire candidate before indexing any inserted branches.
+                try rebuilt.validateDecodingLimits()
+                for (offset, argument) in order.enumerated() {
+                    if case .insert(let child) = argument {
+                        Self.index(child, at: base + [offset + 1], into: &newKeys)
+                    }
+                }
                 return StoryEditor(story: rebuilt, keys: newKeys)
             }
             node = try story.at(prefix)

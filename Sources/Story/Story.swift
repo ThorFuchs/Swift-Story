@@ -93,6 +93,24 @@ public struct Story: Codable, Equatable, Sendable {
     /// Maximum number of decoded occurrences, including the root.
     public static let maximumDecodingOccurrences = 4096
 
+    /// Check whether this in-memory tree fits the v1 decoder's structural limits.
+    public func validateDecodingLimits() throws {
+        var remaining = Self.maximumDecodingOccurrences
+        func visit(_ node: Story, depth: Int) throws {
+            try Self.consumeOccurrence(depth: depth, remaining: &remaining)
+            for child in node.arguments {
+                try visit(child, depth: depth + 1)
+            }
+        }
+        try visit(self, depth: 0)
+    }
+
+    private static func consumeOccurrence(depth: Int, remaining: inout Int) throws {
+        guard depth <= maximumDecodingDepth else { throw ValidationError.decodingDepthExceeded }
+        guard remaining > 0 else { throw ValidationError.decodingSizeExceeded }
+        remaining -= 1
+    }
+
     private enum CodingKeys: String, CodingKey {
         case version, title, message, content, structure, arguments, relations, adjuncts
     }
@@ -103,9 +121,7 @@ public struct Story: Codable, Equatable, Sendable {
     }
 
     private init(from decoder: any Decoder, depth: Int, remaining: inout Int) throws {
-        guard depth <= Self.maximumDecodingDepth else { throw ValidationError.decodingDepthExceeded }
-        guard remaining > 0 else { throw ValidationError.decodingSizeExceeded }
-        remaining -= 1
+        try Self.consumeOccurrence(depth: depth, remaining: &remaining)
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let version = try c.decode(Int.self, forKey: .version)
         guard version == Self.formatVersion else {
