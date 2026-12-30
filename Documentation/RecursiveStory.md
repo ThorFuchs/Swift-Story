@@ -1,0 +1,11 @@
+# Moving a garden story to v2
+
+Keep the original v1 bytes. Decode them with `Story` or the optional strict `StoryJSON` adapter, then call `try RecursiveStory(lifting: original)`. Save a separate v2 archive with a Codable encoder. Reopen it as `RecursiveStory`. Both versions check their own version at every node. The v1 schema, adapter and editor continue to accept v1 only. The new reader uses Codable, with no strict JSON schema or patch support for v2. No downgrade or YAML reader is provided.
+
+A distinct type keeps the v1 string slots source-compatible. The seven fields keep their meaning. Each present explanation and each adjunct's `story` now holds another complete value. Old text becomes a leaf message with empty title and content. Empty strings remain present, missing slots stay null. Support uses the one-based claim and all remaining arguments as a single joint premise. Contrast has two ordered endpoints. The one explanation slot cannot change either rule.
+
+An omitted target applies to the adjunct owner. An explicit path descends from that owner through arguments or present explanations. Adjunct steps in targets are rejected to prevent self and mutual references. To annotate an aside, put the note inside its story. Legacy integer targets become argument steps.
+
+All three child kinds spend the same 4,096-occurrence budget including the root and a maximum of 64 steps from it. Construction, conversion and decoding enforce both. Oversized lifts throw `Story.ValidationError.decodingSizeExceeded` or `.decodingDepthExceeded`. Keep using the v1 original in that case. Set a separate byte limit before decoding untrusted text.
+
+See the [golden samples](../Tests/StoryTests/RecursiveStoryTests.swift). Run `swift run --package-path Examples/GardenReview` for an external Codable round trip including an exception within a reason behind another reason.

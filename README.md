@@ -21,3 +21,5 @@ For strict JSON import, schema validation and revision-checked JSON Patch exchan
 With Swift 6.2 or later, run `swift test` and `swift test -c release`. The package exports `Story` and uses the Swift standard library. The initial format supports leaves, binary contrast and support with a selected claim. Text is plain Unicode. Presentation, persistence identities and evidence decisions belong to consumers.
 
 [Consumer guide](Documentation/AgentDeveloperKit.md) · [First milestone](Documentation/Session-01.md)
+
+[Recursive stories and v1 migration](Documentation/RecursiveStory.md)
