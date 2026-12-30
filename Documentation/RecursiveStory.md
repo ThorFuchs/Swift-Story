@@ -32,3 +32,21 @@ The external [projection](../Examples/GardenReview/Sources/GardenReview/Brief.sw
 | What could change it? | If the north bridge closes, avoid North. | relation 1 → relation 1 → adjunct 1 |
 
 The surveyor also gets the task to time the North gate to pond segment. Neither view concludes that North is faster. Discard old projections after a change. Follow-ups require a fresh authorized source and the original revision.
+
+## Revision safety
+
+The example [review desk](../Examples/GardenReview/Sources/GardenReview/ReviewDesk.swift) serializes updates. A working snapshot includes the story plus external decisions. Content edits and undo advance the document revision. Evidence and permission changes advance a separate generation. The desk clears selection and the brief cache on every transition. It keeps local reducer results only for corresponding editor keys outside the dependency closure. Projections carry their sources and revision. Rebuild them even if the same wording survives.
+
+| Change | Open or recompute | Reuse |
+| --- | --- | --- |
+| Shorter becomes faster in the rationale | Rationale, claim and decision | Both measurements |
+| North value changes or is withdrawn | North, claim and decision | South |
+| 3 minutes offered | North still needs kilometres | South |
+| Reviewed North replacement R | Review before adopting, show the survey shared with South | South, without claiming independent corroboration |
+| Bridge qualification lost | Access rule, comparison and decision | Both measurements |
+| North permission expires | Block the briefing even at the same document revision | South |
+| Caption only | Regenerate the view with the new stamp | All local answers |
+| Question only | Claim and decision | Both measurements |
+| External import or undo | Invalidate all bindings | No presumed correspondence |
+
+Editing the memo alone has no effect. Submit the proposed words against the statement, reason or exception path and current revision. This opens review. Only an explicit approval of the fresh draft publishes an answer. Missing support never proves the opposite. The library checks addresses, structural edits and traversal. The host must authenticate sources, bind evidence to each occurrence, serialize unique revisions, choose required exceptions, enforce access on each read and review meaning. Already delivered text cannot be recalled.
