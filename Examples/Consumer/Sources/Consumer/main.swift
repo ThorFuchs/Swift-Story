@@ -1,3 +1,4 @@
+import GardenExample
 import Foundation
 import Story
 
@@ -35,3 +36,7 @@ do {
     _ = try reopened.replacingArguments(of: root, with: [])
     fatalError("Accepted a key from the previous editor")
 } catch StoryEditor.EditError.unknownKey {}
+
+_ = try checkGarden { story in
+    try JSONDecoder().decode(Story.self, from: JSONEncoder().encode(story))
+}

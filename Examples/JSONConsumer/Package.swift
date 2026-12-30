@@ -6,10 +6,12 @@ let package = Package(
     platforms: [.macOS(.v15)],
     dependencies: [
         .package(name: "Swift-Story", path: "../.."),
+        .package(path: "../Consumer"),
         .package(path: "../../Adapters/StoryJSON")
     ],
     targets: [
         .executableTarget(name: "JSONConsumer", dependencies: [
+            .product(name: "GardenExample", package: "Consumer"),
             .product(name: "Story", package: "Swift-Story"),
             .product(name: "StoryJSON", package: "StoryJSON")
         ])
