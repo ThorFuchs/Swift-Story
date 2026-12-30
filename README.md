@@ -23,3 +23,5 @@ With Swift 6.2 or later, run `swift test` and `swift test -c release`. The packa
 [Consumer guide](Documentation/AgentDeveloperKit.md) · [First milestone](Documentation/Session-01.md)
 
 [Recursive stories and v1 migration](Documentation/RecursiveStory.md)
+
+[Garden handoffs and reproducible checks](Documentation/GardenHandoffs.md)
