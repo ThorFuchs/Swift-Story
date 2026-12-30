@@ -58,7 +58,7 @@ Unknown or repeated keys, cycles, moves across owners and removal of a claim or 
 
 ## Reopening a selection
 
-Keep the selected `StoryEditor.Key` while editing. If `editor.paths[key]` disappears, clear the selection. In the [garden example](../Examples/JSONConsumer/Sources/JSONConsumer/GardenSelection.swift), both walks have an identical bench. After the walks trade places, the East bench moves from `[1, 2]` to `[2, 2]`. The old path still returns an equal bench on the West walk.
+Keep the selected `StoryEditor.Key` while editing. If `editor.paths[key]` disappears, clear the selection. In the [garden example](../Examples/Consumer/Sources/GardenExample/GardenWalk.swift), both walks have an identical bench. After the walks trade places, the East bench moves from `[1, 2]` to `[2, 2]`. The old path still returns an equal bench on the West walk. Inserting a rose before the East bench moves it again to `[2, 3]`. The [reading view](StoryV1Compatibility.md#garden-reading-view) follows both notes, their shared summary and a second appearance of the selected bench.
 
 1. Save the current path from the key map alongside the host's document ID and immutable snapshot revision. Keep these three items outside Story v1. A revision must identify exactly one snapshot within that document, even across restarts and undo.
 2. On reopen, compare the saved document ID and revision with the independently loaded snapshot's identity. Only on an exact match, resolve the saved path with `try editor.key(at:)` to obtain a fresh key. On mismatch or an invalid path, leave the selection empty or ask for an explicit new selection. Never search by equal text or fall back to the old path.
