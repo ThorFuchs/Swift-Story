@@ -40,10 +40,17 @@ extension Garden {
 
     // A deliberately narrow reducer for reviewed garden statements, with no free-text parsing.
     static func propose(_ source: RecursiveStory, at entry: StoryPath = [], revision: Revision,
-                        inquiry: Inquiry, log: (FoldInput<Inquiry, Draft>, Draft) throws -> Void = { _, _ in }) throws -> Draft {
+                        inquiry: Inquiry, reuse: [StoryPath: Draft] = [:],
+                        log: (FoldInput<Inquiry, Draft>, Draft) throws -> Void = { _, _ in }) throws -> Draft {
         try source.fold(at: entry, context: inquiry, refine: { context, _, _ in
             Inquiry(question: .local, bridgeClosed: context.bridgeClosed)
         }, mandatory: { path, _ in path == exception }) { input in
+            // The desk proves correspondence and excludes changed dependencies before reuse.
+            if let prior = reuse[input.path], prior.inquiry == input.context, !input.path.isEmpty {
+                return Draft(revision: revision, inquiry: input.context, entry: input.path, sources: prior.sources,
+                             mandatory: prior.mandatory, message: prior.message, openPoints: prior.openPoints,
+                             inference: prior.inference)
+            }
             let children = input.children
             let sources = children.flatMap { $0.result.sources } + [input.path]
             var answer: String? = input.story.message.isEmpty ? nil : input.story.message
