@@ -9,3 +9,9 @@ An omitted target applies to the adjunct owner. An explicit path descends from t
 All three child kinds spend the same 4,096-occurrence budget including the root and a maximum of 64 steps from it. Construction, conversion and decoding enforce both. Oversized lifts throw `Story.ValidationError.decodingSizeExceeded` or `.decodingDepthExceeded`. Keep using the v1 original in that case. Set a separate byte limit before decoding untrusted text.
 
 See the [golden samples](../Tests/StoryTests/RecursiveStoryTests.swift). Run `swift run --package-path Examples/GardenReview` for an external Codable round trip including an exception within a reason behind another reason.
+
+## Editing occurrences
+
+Use `at(arguments: [2])` for legacy paths and `at([.relation(1), .adjunct(1)])` for typed paths. `visit` walks owner, arguments, reasons then asides. A missing explanation has a valid slot but no occurrence. `RecursiveEditor` keys live only in this history. Save the current path alongside a host document and immutable revision. Supply the loaded identity independently. Undo gets a new revision. Unidentified imports start unbound.
+
+Call `settingMessage(_:at:)` on the key of a nested qualification or reason for a wording change. Replacing an entire explanation with `explaining(_:with:)` retires its keys. An explained contrast is ordered. Explained support permits reordering the same joint grounds with the same claim. To change participants or direction, explicitly detach the explanation with nil, edit, then review before supplying another. Surviving targets block removal of their occurrences. The host must review textual meaning even when keys survive.
