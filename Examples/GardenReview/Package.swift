@@ -8,7 +8,7 @@ let package = Package(
     targets: [
         .target(name: "GardenReview", dependencies: [.product(name: "Story", package: "Swift-Story")]),
         .executableTarget(name: "Garden", dependencies: ["GardenReview"]),
-        .testTarget(name: "GardenReviewTests", dependencies: ["GardenReview"])
+        .testTarget(name: "GardenReviewTests", dependencies: ["GardenReview"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v6]
 )

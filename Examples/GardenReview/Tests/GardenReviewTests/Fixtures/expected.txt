@@ -1,0 +1,7 @@
+round|claim|polarity|comparator|unit|scope|grounds|reason|uncertainty|exception|status|provenance|action
+1|North|affirm|shorter|km|gates to pond|joint N3 S5|compare distance|arrival open|avoid North if bridge closed|qualified|N separate S|choose North for distance
+2|North|affirm|shorter|km|gates to pond|joint N3 S5|compare distance|arrival open|avoid North if bridge closed|qualified|N separate S|choose North for distance
+3|undecided|withhold|none|km|gates to pond|joint N3 S5|speed rule disputed|arrival open|avoid North if bridge closed|open|N separate S|review rule
+4|undecided|withhold|none|km|gates to pond|S5 only|speed rule disputed|arrival open|avoid North if bridge closed|open|N withdrawn S retained|remeasure North
+5|undecided|withhold|none|minutes rejected vs km|gates to pond|S5 only T3 rejected|speed rule disputed|arrival open|avoid North if bridge closed|open|T rejected S retained|obtain km
+6|North|affirm|shorter|km|gates to pond|joint N3 S5|compare distance|arrival open|avoid North if bridge closed|qualified|R shares S|choose North for distance
