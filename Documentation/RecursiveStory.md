@@ -19,3 +19,16 @@ Call `settingMessage(_:at:)` on the key of a nested qualification or reason for 
 ## Asking a question
 
 `fold(at:context:refine:mandatory:reduce:)` passes context down and returns typed results in postorder. Child paths and adjunct targets are absolute even for subtree queries. The caller chooses critical caveats. Only the external example knows the garden phrases, questions and conditions for adopting a draft. The fold never changes the source. Save the current document, revision, authorization generation and question alongside every proposal. Use a fresh revision after adoption.
+
+## A two-minute briefing
+
+The external [projection](../Examples/GardenReview/Sources/GardenReview/Brief.swift) reads the last authorized messages without running the reducer. Supply a current revision, entry, question, audience, line budget and editorial policy. A joint group occupies one line with all its paths. The short story keeps argument order, structure and claim. Its source map sends promoted qualifications back to their original depth. The budget counts propositions, not reading time. A required line that does not fit produces an explicit shortfall.
+
+| Reader request | Stored answer | Full path |
+| --- | --- | --- |
+| Which walk for distance? | Take North for the shorter walk. | root |
+| Show the detail. | North gate to pond, survey N. | argument 2 |
+| Why? | Compare distances over the same garden section. | relation 1 |
+| What could change it? | If the north bridge closes, avoid North. | relation 1 → relation 1 → adjunct 1 |
+
+The surveyor also gets the task to time the North gate to pond segment. Neither view concludes that North is faster. Discard old projections after a change. Follow-ups require a fresh authorized source and the original revision.
