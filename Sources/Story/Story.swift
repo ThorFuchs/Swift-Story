@@ -45,20 +45,7 @@ public struct Story: Codable, Equatable, Sendable {
         structure: Structure = .leaf, arguments: [Story] = [],
         relations: [String?] = [], adjuncts: [Adjunct] = []
     ) throws {
-        switch structure {
-        case .leaf:
-            guard arguments.isEmpty else { throw ValidationError.invalidArity }
-        case .contrast:
-            guard arguments.count == 2 else { throw ValidationError.invalidArity }
-        case .support(let claim):
-            guard arguments.count >= 2 else { throw ValidationError.invalidArity }
-            guard claim > 0, claim <= arguments.count else {
-                throw ValidationError.invalidClaim(claim)
-            }
-        }
-        guard relations.count == (structure == .leaf ? 0 : 1) else {
-            throw ValidationError.invalidRelationCount
-        }
+        try structure.validate(arguments: arguments.count, slots: relations.count)
 
         self.title = title
         self.message = message
@@ -158,5 +145,24 @@ public struct Story: Codable, Equatable, Sendable {
         try c.encode(arguments, forKey: .arguments)
         try c.encode(relations, forKey: .relations)
         try c.encode(adjuncts, forKey: .adjuncts)
+    }
+}
+
+extension Story.Structure {
+    func validate(arguments: Int, slots: Int) throws {
+        switch self {
+        case .leaf:
+            guard arguments == 0 else { throw Story.ValidationError.invalidArity }
+        case .contrast:
+            guard arguments == 2 else { throw Story.ValidationError.invalidArity }
+        case .support(let claim):
+            guard arguments >= 2 else { throw Story.ValidationError.invalidArity }
+            guard claim > 0, claim <= arguments else {
+                throw Story.ValidationError.invalidClaim(claim)
+            }
+        }
+        guard slots == (self == .leaf ? 0 : 1) else {
+            throw Story.ValidationError.invalidRelationCount
+        }
     }
 }
