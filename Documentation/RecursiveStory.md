@@ -15,3 +15,7 @@ See the [golden samples](../Tests/StoryTests/RecursiveStoryTests.swift). Run `sw
 Use `at(arguments: [2])` for legacy paths and `at([.relation(1), .adjunct(1)])` for typed paths. `visit` walks owner, arguments, reasons then asides. A missing explanation has a valid slot but no occurrence. `RecursiveEditor` keys live only in this history. Save the current path alongside a host document and immutable revision. Supply the loaded identity independently. Undo gets a new revision. Unidentified imports start unbound.
 
 Call `settingMessage(_:at:)` on the key of a nested qualification or reason for a wording change. Replacing an entire explanation with `explaining(_:with:)` retires its keys. An explained contrast is ordered. Explained support permits reordering the same joint grounds with the same claim. To change participants or direction, explicitly detach the explanation with nil, edit, then review before supplying another. Surviving targets block removal of their occurrences. The host must review textual meaning even when keys survive.
+
+## Asking a question
+
+`fold(at:context:refine:mandatory:reduce:)` passes context down and returns typed results in postorder. Child paths and adjunct targets are absolute even for subtree queries. The caller chooses critical caveats. Only the external example knows the garden phrases, questions and conditions for adopting a draft. The fold never changes the source. Save the current document, revision, authorization generation and question alongside every proposal. Use a fresh revision after adoption.

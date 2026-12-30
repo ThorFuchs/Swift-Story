@@ -3,3 +3,4 @@ import GardenReview
 let garden = try Garden.roundTrip()
 print("Reopened v2", garden.title)
 try Garden.checkEditing()
+try Garden.showDrafts()
