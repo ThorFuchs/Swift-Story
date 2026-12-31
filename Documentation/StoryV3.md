@@ -62,3 +62,31 @@ An explained contrast has an order. Explained joint grounds may change order whi
 The [garden desk](../Examples/GardenQuestions/Sources/GardenQuestions/Brief.swift) keeps reader requests separate from authoring commands. Its short view uses the same headline, question and answer lines as the individual reads. It promotes all qualifications with their paths. The detailed view traverses arguments, reasons and notes in order. The word budget counts whitespace-separated tokens, including the required qualifications. A shortfall reports the minimum for that view.
 
 An answer proposal or reopened question invalidates old views. The desk marks the headline for review and withholds the memo. Editing a returned string never publishes a change. The in-memory revision token only protects this example session. A persistent host must bind each view to a document, immutable revision and access decision, and recheck those on use.
+
+## Archive consumer and support matrix
+
+The independent [ArchiveConsumer](../Examples/ArchiveConsumer/) imports both public products. [Fixtures](../Examples/ArchiveConsumer/Sources/ArchiveConsumer/Fixtures/) are static inputs. The v1 example uses a string explanation and a targeted note. V2 can nest the map explanation and target its second argument. V3 asks about travel time, leaves the answer open and retains both distances and the nested bridge qualification. The map key uses two joint grounds.
+
+| Route | Reader | Writer | Patch |
+| --- | --- | --- | --- |
+| Story Codable | v1 | v1 | None |
+| RecursiveStory Codable | v2 | v2 | None |
+| StoryV3 Codable | v3 | v3 | None |
+| StoryJSON strict schema | v1 | v1 | v1 only, revision-checked RFC 6902 |
+| GardenArchive example | Dispatch v1, v2 or v3 | Separate v3 copy after explicit lift | None |
+
+V1 and v2 require version, title, message, content, structure, arguments, relations and adjuncts. Each note requires role and text (v1) or story (v2). Targets are optional. V1 reasons are strings or null. V2 and v3 reasons are nodes or null. A missing array differs from an empty array, and a missing slot differs from a null slot. See the [v3 field table](#wire-contract) above.
+
+Dispatch on the root version before selecting a reader. Native readers enforce the same version throughout. The example also rejects v3 fields on legacy nodes, including nested ones. The v3 reader rejects message even if null. The generic Codable route does not promise duplicate-key detection or rejection of every unknown field. No strict v2 or v3 schema or patch route is provided. Use the strict adapter only after selecting v1. Negative tests deliberately exercise its refusal of newer formats.
+
+From a fresh checkout, use the [offline mirror instructions](../Adapters/StoryJSON/README.md#run-locally) for `Examples/ArchiveConsumer` as well. Keep the committed pins. With Swift 6.2 or newer run:
+
+```sh
+export GIT_ALLOW_PROTOCOL=file
+for c in debug release; do
+    swift test --package-path Examples/ArchiveConsumer -c "$c" --jobs 4 --disable-automatic-resolution
+    Examples/ArchiveConsumer/.build/"$c"/ArchiveConsumer
+done
+```
+
+The example reads only bundled garden data. It verifies native round trips, keeps original bytes, lifts old messages and prints the current question and open answer. No rendering, evidence review or publication decisions enter the stored value.
