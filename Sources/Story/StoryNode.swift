@@ -1,5 +1,6 @@
 // Both recursive formats use the same paths and structural limits.
 protocol StoryNote {
+    var role: String { get }
     associatedtype Node
     var story: Node { get }
     var target: StoryPath? { get }

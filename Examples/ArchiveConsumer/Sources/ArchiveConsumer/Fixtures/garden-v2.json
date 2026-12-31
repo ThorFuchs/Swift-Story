@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "title": "Garden paths",
+  "message": "North is shorter.",
+  "content": "",
+  "structure": {
+    "contrast": {}
+  },
+  "arguments": [
+    {
+      "version": 2,
+      "title": "North",
+      "message": "300 m",
+      "content": "",
+      "structure": {
+        "leaf": {}
+      },
+      "arguments": [],
+      "relations": [],
+      "adjuncts": []
+    },
+    {
+      "version": 2,
+      "title": "South",
+      "message": "500 m",
+      "content": "",
+      "structure": {
+        "leaf": {}
+      },
+      "arguments": [],
+      "relations": [],
+      "adjuncts": []
+    }
+  ],
+  "relations": [
+    {
+      "version": 2,
+      "title": "Comparable distances",
+      "message": "Both paths run from the gate to the pond.",
+      "content": "",
+      "structure": {
+        "contrast": {}
+      },
+      "arguments": [
+        {
+          "version": 2,
+          "title": "",
+          "message": "G to P.",
+          "content": "",
+          "structure": {
+            "leaf": {}
+          },
+          "arguments": [],
+          "relations": [],
+          "adjuncts": []
+        },
+        {
+          "version": 2,
+          "title": "",
+          "message": "G to P.",
+          "content": "",
+          "structure": {
+            "leaf": {}
+          },
+          "arguments": [],
+          "relations": [],
+          "adjuncts": []
+        }
+      ],
+      "relations": [
+        {
+          "version": 2,
+          "title": "Map key",
+          "message": "G and P identify the gate and pond.",
+          "content": "",
+          "structure": {
+            "contrast": {}
+          },
+          "arguments": [
+            {
+              "version": 2,
+              "title": "",
+              "message": "At the garden gate.",
+              "content": "",
+              "structure": {
+                "leaf": {}
+              },
+              "arguments": [],
+              "relations": [],
+              "adjuncts": []
+            },
+            {
+              "version": 2,
+              "title": "",
+              "message": "At the pond.",
+              "content": "",
+              "structure": {
+                "leaf": {}
+              },
+              "arguments": [],
+              "relations": [],
+              "adjuncts": []
+            }
+          ],
+          "relations": [
+            null
+          ],
+          "adjuncts": [
+            {
+              "role": "qualification",
+              "story": {
+                "version": 2,
+                "title": "",
+                "message": "Only while the pond bridge is open.",
+                "content": "",
+                "structure": {
+                  "leaf": {}
+                },
+                "arguments": [],
+                "relations": [],
+                "adjuncts": []
+              },
+              "target": [
+                {
+                  "argument": {
+                    "_0": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "adjuncts": []
+    }
+  ],
+  "adjuncts": []
+}
