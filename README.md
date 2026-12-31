@@ -25,3 +25,5 @@ With Swift 6.2 or later, run `swift test` and `swift test -c release`. The packa
 [Recursive stories and v1 migration](Documentation/RecursiveStory.md)
 
 [Garden handoffs and reproducible checks](Documentation/GardenHandoffs.md)
+
+[Story v3 questions, answers and migration](Documentation/StoryV3.md)

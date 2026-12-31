@@ -38,27 +38,13 @@ public struct RecursiveStory: Equatable, Sendable, Codable {
     public let adjuncts: [Adjunct]
 
     // Count occurrences even when equal values share storage.
-    private let size: Int
-    private let height: Int
+    let bounds: StoryBounds
 
     public init(title: String = "", message: String, content: String = "",
                 structure: Story.Structure = .leaf, arguments: [Self] = [],
                 relations: [Self?] = [], adjuncts: [Adjunct] = []) throws {
         try structure.validate(arguments: arguments.count, slots: relations.count)
-        var count = 1
-        var depth = 0
-        func include(_ child: Self) throws {
-            count += child.size
-            depth = max(depth, child.height + 1)
-            guard count <= Story.maximumDecodingOccurrences else { throw Story.ValidationError.decodingSizeExceeded }
-            guard depth <= Story.maximumDecodingDepth else { throw Story.ValidationError.decodingDepthExceeded }
-        }
-        for child in arguments { try include(child) }
-        for case let child? in relations { try include(child) }
-        for note in adjuncts { try include(note.story) }
-
-        self.size = count
-        self.height = depth
+        bounds = try StoryBounds(arguments, relations, adjuncts)
         self.title = title
         self.message = message
         self.content = content
@@ -66,44 +52,14 @@ public struct RecursiveStory: Equatable, Sendable, Codable {
         self.arguments = arguments
         self.relations = relations
         self.adjuncts = adjuncts
-        for note in adjuncts {
-            guard let target = note.target else { continue }
-            guard !target.isEmpty else { throw Story.ValidationError.emptyTarget }
-            for case .adjunct in target { throw Failure.circularTarget }
-            _ = try at(target)
-        }
+        try validateTargets()
     }
 
-    public func at(_ path: StoryPath) throws -> Self {
-        var node = self
-        for step in path {
-            switch step {
-            case .argument(let i) where i > 0 && i <= node.arguments.count:
-                node = node.arguments[i - 1]
-            case .relation(let i) where i > 0 && i <= node.relations.count:
-                guard let reason = node.relations[i - 1] else { throw Failure.absentExplanation(i) }
-                node = reason
-            case .adjunct(let i) where i > 0 && i <= node.adjuncts.count:
-                node = node.adjuncts[i - 1].story
-            default: throw Failure.invalidStep(step)
-            }
-        }
-        return node
-    }
-
-    private struct Budget {
-        var remaining = Story.maximumDecodingOccurrences
-
-        mutating func take(_ depth: Int) throws {
-            guard depth <= Story.maximumDecodingDepth else { throw Story.ValidationError.decodingDepthExceeded }
-            guard remaining > 0 else { throw Story.ValidationError.decodingSizeExceeded }
-            remaining -= 1
-        }
-    }
+    public func at(_ path: StoryPath) throws -> Self { try resolve(path) }
 
     /// Text becomes a message-only leaf. A missing slot stays missing.
     public init(lifting original: Story) throws {
-        var budget = Budget()
+        var budget = StoryBudget()
         func leaf(_ text: String, _ depth: Int) throws -> RecursiveStory {
             try budget.take(depth)
             return try RecursiveStory(message: text)
@@ -126,7 +82,6 @@ public struct RecursiveStory: Equatable, Sendable, Codable {
 
     private enum Field: CodingKey {
         case version, title, message, content, structure, arguments, relations, adjuncts
-        case role, story, target
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -142,50 +97,17 @@ public struct RecursiveStory: Equatable, Sendable, Codable {
     }
 
     public init(from decoder: any Decoder) throws {
-        var budget = Budget()
+        var budget = StoryBudget()
         try self.init(from: decoder, depth: 0, budget: &budget)
     }
 
-    private init(from decoder: any Decoder, depth: Int, budget: inout Budget) throws {
+    init(from decoder: any Decoder, depth: Int, budget: inout StoryBudget) throws {
         try budget.take(depth)
         let c = try decoder.container(keyedBy: Field.self)
         let version = try c.decode(Int.self, forKey: .version)
         guard version == Self.formatVersion else { throw Story.ValidationError.unsupportedVersion(version) }
         let shape = try c.decode(Story.Structure.self, forKey: .structure)
-        var args = try c.nestedUnkeyedContainer(forKey: .arguments)
-        var reasons = try c.nestedUnkeyedContainer(forKey: .relations)
-        var asides = try c.nestedUnkeyedContainer(forKey: .adjuncts)
-        var children: [Self] = []
-        var slots: [Self?] = []
-        var notes: [Adjunct] = []
-        while !args.isAtEnd {
-            children.append(try Self(from: args.superDecoder(), depth: depth + 1, budget: &budget))
-        }
-        while !reasons.isAtEnd {
-            guard slots.isEmpty else { throw Story.ValidationError.invalidRelationCount }
-            if try reasons.decodeNil() {
-                slots.append(nil)
-            } else {
-                slots.append(try Self(from: reasons.superDecoder(), depth: depth + 1, budget: &budget))
-            }
-        }
-        while !asides.isAtEnd {
-            let item = try asides.nestedContainer(keyedBy: Field.self)
-            let story = try Self(from: item.superDecoder(forKey: .story), depth: depth + 1, budget: &budget)
-            var target: StoryPath?
-            if item.contains(.target), try !item.decodeNil(forKey: .target) {
-                var parts = try item.nestedUnkeyedContainer(forKey: .target)
-                var path: StoryPath = []
-                while !parts.isAtEnd {
-                    guard path.count < Story.maximumDecodingDepth else {
-                        throw Story.ValidationError.decodingDepthExceeded
-                    }
-                    path.append(try parts.decode(StoryStep.self))
-                }
-                target = path
-            }
-            notes.append(try Adjunct(role: item.decode(String.self, forKey: .role), story: story, target: target))
-        }
+        let (children, slots, notes) = try Self.readBranches(decoder, depth: depth, budget: &budget)
         try self.init(title: c.decode(String.self, forKey: .title),
                       message: c.decode(String.self, forKey: .message),
                       content: c.decode(String.self, forKey: .content), structure: shape,
